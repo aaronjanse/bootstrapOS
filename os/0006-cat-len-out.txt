@@ -934,9 +934,7 @@
 		; now, reverse the bytes:
 		00100010 00000001 00000000 10111000
 
-	; subtract 0x1 from r3
-
-	; FIXME compare r3 to r31
+	; compare r2 to r31
   ; 1 1 1 1 1 0 1 0 0 1 0 Rm5 1 1 1 1 0 0 Rn5 0 0 0 0 0
   ; Rn ? Rm
   ; r2 ? r31
