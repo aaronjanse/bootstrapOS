@@ -1255,23 +1255,39 @@ L ML_compiler_loop
 
   L ML_endOfJumpRoutine
 
-  ; set r1 to 'G' (0x47)
+  ; # 'GOTO'
+
+  ; set r5 to 'G' (0x47)
   ; R1 <= 0x47 << 0*16
   ; Rd <= imm << hw*16
   ; 110100101 hw2 imm16               Rd5
-    110100101 00  0000 0000 0100 0111 00001
+    110100101 00  0000 0000 0100 0111 00101
   
-  ; compare r1 to r2
-  ; r1 ? r2
+  ; compare r2 to r5
   ; Rn ? Rm
   ; 11111010010 Rm5   111100   Rn5   00000
-    11111010010 00010 111100   00001 00000
+    11111010010 00101 111100   00010 00000
 
-  ; if equal, jump forward 2 instructions
-  ; 01010100 imm19                   0 cond4
-    01010100 000 0000 0000 0000 0010 0 0000
+  GOEQ ML_GOTO_Handler
+
+  ; # 'CALL'
+
+  ; set r5 to 'C' (0x43)
+  ; R1 <= 0x47 << 0*16
+  ; Rd <= imm << hw*16
+  ; 110100101 hw2 imm16               Rd5
+    110100101 00  0000 0000 0100 0011 00101
+
+  ; compare r2 to r5
+  ; Rn ? Rm
+  ; 11111010010 Rm5   111100   Rn5   00000
+    11111010010 00101 111100   00010 00000
+
+  GOEQ ML_GOTO_Handler
 
   GOTO ML_endOfGotoHandler
+
+  L ML_GOTO_Handler
 
   ; # `GOTO` routine
 
@@ -1308,11 +1324,35 @@ L ML_compiler_loop
 
     ; # emit '000101'
 
-      ; set r2 to '0' (0x30)
-      ; r2 <= 0x30 << 0*16
+      ; set r1 to 'C' (0x43)
+      ; R1 <= 0x47 << 0*16
       ; Rd <= imm << hw*16
       ; 110100101 hw2 imm16               Rd5
-        110100101 00  0000 0000 0011 0000 00010
+        110100101 00  0000 0000 0100 0011 00001
+
+      ; compare r1 to r5
+      ; Rn ? Rm
+      ; 11111010010 Rm5   111100   Rn5   00000
+        11111010010 00101 111100   00001 00000
+
+      GOEQ ML_gotoRoutine_startWithaOneIKWHKD
+
+        ; set r2 to '0' (0x30)
+        ; r2 <= 0x30 << 0*16
+        ; Rd <= imm << hw*16
+        ; 110100101 hw2 imm16               Rd5
+          110100101 00  0000 0000 0011 0000 00010
+
+      GOTO ML_gotoRoutine_startWithaZeroIKWHKD
+      L ML_gotoRoutine_startWithaOneIKWHKD
+
+        ; set r2 to '1' (0x31)
+        ; r2 <= 0x31 << 0*16
+        ; Rd <= imm << hw*16
+        ; 110100101 hw2 imm16               Rd5
+          110100101 00  0000 0000 0011 0001 00010
+
+      L ML_gotoRoutine_startWithaZeroIKWHKD
 
       ; store byte r2 into *r13
       ; *(r13 + 0) <= r2
@@ -1338,23 +1378,35 @@ L ML_compiler_loop
         ; 11111010010 Rm5   111100   Rn5   00000
           11111010010 00001 111100   00000 00000
 
-        ; if equal, jump forward 3 instructions
-        ; 01010100 imm19                   0 cond4
-          01010100 000 0000 0000 0000 0011 0 0000
+        GOEQ ML_gotoRoutine_printAZeroInTheMiddleHereakjhsd
 
-        ; set r2 to '1' (0x31)
-        ; r2 <= 0x31 << 0*16
+        ; set r1 to 'LL' (0x4c4c)
         ; Rd <= imm << hw*16
         ; 110100101 hw2 imm16               Rd5
-          110100101 00  0000 0000 0011 0001 00010
+          110100101 00  0100 1100 0100 1100 00001
+
+        ; compare r0 to r1
+        ; Rn ? Rm
+        ; 11111010010 Rm5   111100   Rn5   00000
+          11111010010 00001 111100   00000 00000
+
+        GOEQ ML_gotoRoutine_printAZeroInTheMiddleHereakjhsd
+
+          ; set r2 to '1' (0x31)
+          ; r2 <= 0x31 << 0*16
+          ; Rd <= imm << hw*16
+          ; 110100101 hw2 imm16               Rd5
+            110100101 00  0000 0000 0011 0001 00010
 
         GOTO pastThisVeryZeroAAA
 
-        ; set r2 to '0' (0x30)
-        ; r2 <= 0x30 << 0*16
-        ; Rd <= imm << hw*16
-        ; 110100101 hw2 imm16               Rd5
-          110100101 00  0000 0000 0011 0000 00010
+        L ML_gotoRoutine_printAZeroInTheMiddleHereakjhsd
+
+          ; set r2 to '0' (0x30)
+          ; r2 <= 0x30 << 0*16
+          ; Rd <= imm << hw*16
+          ; 110100101 hw2 imm16               Rd5
+            110100101 00  0000 0000 0011 0000 00010
 
         L pastThisVeryZeroAAA
 
@@ -1454,11 +1506,20 @@ L ML_compiler_loop
         ; 11111010010 Rm5   111100   Rn5   00000
           11111010010 00001 111100   00000 00000
 
-        ; if not equal, jump forward 2 instructions
-        ; 01010100 imm19                   0 cond4
-          01010100 000 0000 0000 0000 0010 0 0001
+        GOEQ ML_notExtraTwoInstrs
 
-        GOTO ML_notExtraTwoInstrs
+        ; set r1 to 'C' (0x43)
+        ; R1 <= 0x47 << 0*16
+        ; Rd <= imm << hw*16
+        ; 110100101 hw2 imm16               Rd5
+          110100101 00  0000 0000 0100 0011 00001
+
+        ; compare r1 to r5
+        ; Rn ? Rm
+        ; 11111010010 Rm5   111100   Rn5   00000
+          11111010010 00101 111100   00001 00000
+
+        GOEQ ML_notExtraTwoInstrs
 
           ; set r2 to '0' (0x30)
           ; r2 <= 0x30 << 0*16
@@ -1732,17 +1793,20 @@ L ML_compiler_loop
       ; 11111010010 Rm5   111100   Rn5   00000
         11111010010 00001 111100   00000 00000
 
-      ; if not equal, jump forward 3 instructions
-      ; 01010100 imm19                   0 cond4
-        01010100 000 0000 0000 0000 0011 0 0001
+      GOEQ ML_gotoRoutine_bitLen26
 
-      ; set r3 to 26
-      ; r3 <= 26 << 0*16
+      ; set r1 to 'C' (0x43)
+      ; R1 <= 0x47 << 0*16
       ; Rd <= imm << hw*16
       ; 110100101 hw2 imm16               Rd5
-        110100101 00  0000 0000 0001 1010 00011
+        110100101 00  0000 0000 0100 0011 00001
 
-      GOTO ML_binLengthPastTHisKDKasdasdDASD
+      ; compare r1 to r5
+      ; Rn ? Rm
+      ; 11111010010 Rm5   111100   Rn5   00000
+        11111010010 00101 111100   00001 00000
+
+      GOEQ ML_gotoRoutine_bitLen26
 
       ; set r3 to 19
       ; r3 <= 26 << 0*16
@@ -1750,7 +1814,17 @@ L ML_compiler_loop
       ; 110100101 hw2 imm16               Rd5
         110100101 00  0000 0000 0001 0011 00011
 
-      L ML_binLengthPastTHisKDKasdasdDASD
+      GOTO ML_gotoRoutine_bitLenNOT26
+
+      L ML_gotoRoutine_bitLen26
+
+      ; set r3 to 26
+      ; r3 <= 26 << 0*16
+      ; Rd <= imm << hw*16
+      ; 110100101 hw2 imm16               Rd5
+        110100101 00  0000 0000 0001 1010 00011
+
+      L ML_gotoRoutine_bitLenNOT26
 
     ; move r0 into r16
     ; (Rd or *SP) <= (Rn or *SP)
@@ -1846,11 +1920,20 @@ L ML_compiler_loop
       ; 11111010010 Rm5   111100   Rn5   00000
         11111010010 00001 111100   00000 00000
 
-      ; if not equal, jump forward 2 instructions
-      ; 01010100 imm19                   0 cond4
-        01010100 000 0000 0000 0000 0010 0 0001
+      GOEQ ML_GotoRoutinePastGenerateEnding
 
-      GOTO ML_GotoRoutinePastGenerateEnding
+      ; set r1 to 'C' (0x43)
+      ; R1 <= 0x47 << 0*16
+      ; Rd <= imm << hw*16
+      ; 110100101 hw2 imm16               Rd5
+        110100101 00  0000 0000 0100 0011 00001
+
+      ; compare r1 to r5
+      ; Rn ? Rm
+      ; 11111010010 Rm5   111100   Rn5   00000
+        11111010010 00101 111100   00001 00000
+
+      GOEQ ML_GotoRoutinePastGenerateEnding
 
       ; set r2 to '0' (0x30)
       ; r2 <= 0x30 << 0*16
