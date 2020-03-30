@@ -1486,7 +1486,7 @@ L ML_compiler_loop
 
         ; if not equal, jump forward 2 instructions
         ; 01010100 imm19                   0 cond4
-          01010100 000 0000 0000 0000 001- 0 0001
+          01010100 000 0000 0000 0000 0010 0 0001
 
         GOTO ML_notExtraTwoInstrs
 
@@ -1782,6 +1782,11 @@ L ML_compiler_loop
 
       L ML_binLengthPastTHisKDKasdasdDASD
 
+    ; move r0 into r16
+    ; (Rd or *SP) <= (Rn or *SP)
+    ; 1001000100000000000000 Rn5   Rd5
+      1001000100000000000000 00000 10000
+
     ; # var-length binary emitter routine (emits $r3 bytes of $r4)
 
       ; copy r3 into r0
@@ -1852,8 +1857,14 @@ L ML_compiler_loop
       ; Rd <= Rn + (shift ? Rm >> uimm : Rm << uimm)
       ; 100010110 shift1 0 Rm5   uimm6   Rn5   Rd5
         100010110 0      0 00000 00 0000 01101 01101
+    
+    ; move r16 into r0
+    ; (Rd or *SP) <= (Rn or *SP)
+    ; 1001000100000000000000 Rn5   Rd5
+      1001000100000000000000 10000 00000
 
     ; # generate ending
+
 
       ; set r1 to 'TO' (0x544f)
       ; Rd <= imm << hw*16
